@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('inventory')}"></nav>
+
+<div class="page-wrap">
+    <div class="container">
+
+        <div class="page-hdr">
+            <div>
+                <h1 class="page-hdr-title"><i class="bi bi-box-seam me-2" style="color:var(--danger)"></i>Inventory</h1>
+                <p class="page-hdr-sub">Track medical supplies and stock levels</p>
+            </div>
+        </div>
+
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- FORM -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-plus-square-fill"></i>
+                        <span th:if="${editMode}">Edit Item</span>
+                        <span th:unless="${editMode}">Add Item</span>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${editMode} ? '/inventory/' + ${editId} : '/inventory'" method="post" th:object="${item}">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Item Name</label>
+                                    <input class="form-control" th:field="*{item_name}" placeholder="e.g. Paracetamol 500mg" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" class="form-control" th:field="*{quantity}" placeholder="0" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Expiration Date</label>
+                                    <input type="date" class="form-control" th:field="*{expiration_date}">
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    <span th:text="${editMode} ? 'Update' : 'Add Item'">Add Item</span>
+                                </button>
+                                <a th:if="${editMode}" href="/inventory" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header"><i class="bi bi-table"></i> All Inventory</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Expiration</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="i : ${items}">
+                                    <td>
+                                        <div style="font-weight:600" th:text="${i.item_name}"></div>
+                                        <div style="font-size:.75rem;color:var(--muted)" th:text="${i.inventory_id}"></div>
+                                    </td>
+                                    <td>
+                                            <span th:text="${i.quantity}"
+                                                  th:style="${i.quantity != null and i.quantity < 10} ? 'color:var(--danger);font-weight:600' : 'font-weight:600'"></span>
+                                    </td>
+                                    <td th:text="${i.expiration_date}"></td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a th:href="@{'/inventory/' + ${i.inventory_id} + '/edit'}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                                            <a th:href="@{'/inventory/' + ${i.inventory_id} + '/delete'}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this item?')"><i class="bi bi-trash"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(items)}">
+                                    <td colspan="4">
+                                        <div class="empty-state">
+                                            <i class="bi bi-box-seam"></i>
+                                            No items found. Add one to get started.
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
